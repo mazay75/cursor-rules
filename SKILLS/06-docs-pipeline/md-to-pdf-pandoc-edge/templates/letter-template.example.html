@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Документ</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 18mm 18mm; }
+    html, body { font-family: "Inter", "Segoe UI", Arial, sans-serif; font-size: 11pt; color: #111; }
+    h1, h2, h3 { color: #1e3a8a; page-break-after: avoid; }
+    h1 { font-size: 20pt; margin-top: 0; }
+    h2 { font-size: 15pt; margin-top: 1.2em; border-bottom: 1px solid #cbd5e1; padding-bottom: .2em; }
+    h3 { font-size: 12.5pt; margin-top: .9em; }
+    a { color: #1e40af; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: "JetBrains Mono", Consolas, monospace; font-size: 10pt; }
+    pre { background: #f1f5f9; padding: .6em .8em; border-radius: 6px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: .8em 0; }
+    th, td { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; vertical-align: top; }
+    th { background: #e0e7ff; }
+    blockquote { border-left: 3px solid #94a3b8; margin: .6em 0; padding: .2em .8em; color: #334155; background: #f8fafc; }
+
+    nav#TOC { page-break-after: always; }
+    nav#TOC .toc-title { font-size: 14pt; color: #1e3a8a; font-weight: 600; margin-bottom: .5em; }
+    nav#TOC ul { list-style: none; padding-left: 1em; }
+    nav#TOC li { margin: .15em 0; }
+    nav#TOC a { color: #1e3a8a; }
+
+    section.cover { page-break-after: always; padding: 80px 0; text-align: center; }
+    section.cover .cover-title { font-size: 28pt; color: #1e3a8a; }
+    section.cover .cover-subtitle { font-size: 14pt; color: #334155; }
+    section.cover .cover-meta { font-size: 11pt; color: #64748b; margin-top: 2em; }
+
+    .doc-footer { margin-top: 2em; font-size: 9pt; color: #64748b; border-top: 1px solid #cbd5e1; padding-top: .6em; }
+  </style>
+</head>
+<body>
+<section class="cover">
+  <!-- сюда build-скрипт врежет содержимое *-cover.inc.html и далее pandoc-фрагмент -->
+</section>

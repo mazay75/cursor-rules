@@ -1,0 +1,27 @@
+ # 1. Удаляем старый репозиторий
+cd ~/git
+rm -rf elprivod-cpu
+
+# 2. Клонируем заново
+git clone git.it-npc.ru:/elprivod-cpu
+
+# 3. Переходим в директорию
+cd elprivod-cpu
+
+# 4. Инициализируем субмодули
+git submodule update --init --recursive
+
+# 5. Переходим в esp-idf и устанавливаем toolchain
+cd esp-idf
+./install.sh esp32,esp32s3
+
+# 6. Экспортируем переменные окружения
+. ./export.sh
+
+# 7. Возвращаемся и собираем matiec
+cd ..
+make -C matiec
+
+# 8. Переходим в bcbase3 и собираем
+cd bcbase3
+make

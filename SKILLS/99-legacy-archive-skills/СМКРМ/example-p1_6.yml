@@ -1,0 +1,306 @@
+# Конфигурация контроллера П1.6-П1.6р
+# Станция: ОЗЭП ст. Столбово (Троицкая линия)
+# Создан на основе: щиты_и_сигналы_П1_6_v1_2.xlsx + ШУ-П1.6(П1.6р) Э3
+# Имена переменных сверены с проектом 4diac P1_6.sys
+P1p6:
+  # Настройки системного времени
+  clock:
+    TZ: MSK                                         # Московский часовой пояс (UTC+3)
+    sntp_server: pool.ntp.org                       # Основной NTP-сервер
+    sntp_server2: time.windows.com                  # Резервный NTP-сервер
+    sntp_smooth: y                                  # Плавная корректировка времени
+  # Глобальные переменные контроллера
+  var:
+    cmd: {multisource: y, init: 0}                  # Команда: 1=старт, 2=стоп, 3=сброс аварий
+    EM: {multisource: y, retain: y, init: 0}        # Моточасы вентилятора (минуты)
+    SP_TEsup: {retain: y, init: 25}                 # Уставка температуры в канале (°C)
+    SPmin: {retain: y, init: -50}                   # Мин. температура датчика (°C)
+    SPmax: {retain: y, init: 100}                   # Макс. температура датчика (°C)
+    SP_Kp: {retain: y, init: 4}                     # P-коэффициент ПИД ТЭН
+    SP_Ti: {retain: y, init: 50}                    # I-составляющая ПИД ТЭН
+    SP_DelAlarmDPD_Fan: {retain: y, init: 30}       # Задержка аварии DPD (сек)
+    SP_DelAlarmDamp: {retain: y, init: 120}         # Задержка аварии заслонки (сек)
+    SP_DelAlarmBlock: {retain: y, init: 180}        # Задержка аварии сблокировки (сек)
+    SP_Blowing: {retain: y, init: 30}               # Время обдува (сек)
+    SP_TPpwm: {retain: y, init: 10}                 # Период цикла ШИМ (сек)
+    SP_PeriodControlTTR: {retain: y, init: 60}      # Период опроса ТТР (сек)
+    SP_dTemp: {retain: y, init: 3}                  # Диапазон зоны 1,4 (°C)
+    SP_DelTimeONstage1: {retain: y, init: 300}      # Время вкл. 1-й ступени после 2-й (сек)
+    SP_DelTimeOFFstage2: {retain: y, init: 60}      # Время откл. 2-й ступени (сек)
+    SP_Kp_CCB: {retain: y, init: 4}                 # P-коэффициент ПИД ККБ
+    SP_Ti_CCB: {retain: y, init: 50}                # I-составляющая ПИД ККБ
+  # Логика управления (Forte)
+  forte:
+    enable: y                                       # Включить выполнение логики
+    var:
+      # Системные регистры
+      - cmd                                         # Команда управления
+      - mw0..5                                      # Рабочие регистры %MW0-%MW5
+      # Моточасы оборудования
+      - EM                                          # Моточасы вентилятора (минуты)
+      - EH                                          # Моточасы вентилятора (часы)
+      - wEH0                                        # Младшее слово моточасов (часы)
+      - wEH1                                        # Старшее слово моточасов (часы)
+      - wEM0                                        # Моточасы (минуты, WORD для SCADA)
+      - wEM1                                        # Моточасы (минуты, старшее слово)
+      # Управляющие выходы - вентилятор и заслонка
+      - xFan                                        # Включить вентилятор
+      - xDamp                                       # Открыть заслонку
+      - xHeatBan                                    # Запрет нагрева
+      # Управляющие выходы - ТЭН1 (ТТР + ступени KM2..KM5)
+      - xInitialize_TTR                             # Контроль пробоя ТТР
+      - xPulseWidth                                 # ШИМ для ТТР ТЭН1
+      - xKM2_TEN1                                   # КМ2 ТЭН1
+      - xKM3_TEN1                                   # КМ3 ТЭН1
+      - xKM4_TEN1                                   # КМ4 ТЭН1
+      - xKM5_TEN1                                   # КМ5 ТЭН1
+      - xFan_TTR_TEN1                               # Вентилятор ТТР ТЭН1
+      # Управляющие выходы - ТЭН2 (5 ступеней KM1..KM5)
+      - xKM1_TEN2                                   # КМ1 ТЭН2
+      - xKM2_TEN2                                   # КМ2 ТЭН2
+      - xKM3_TEN2                                   # КМ3 ТЭН2
+      - xKM4_TEN2                                   # КМ4 ТЭН2
+      - xKM5_TEN2                                   # КМ5 ТЭН2
+      # Управляющие выходы - аварии и статусы
+      - xAlarmFan                                   # Авария вентилятора
+      - xAlarmTEN1                                  # Авария ТЭН1
+      - xAlarmTEN2                                  # Авария ТЭН2
+      - xRemoteStby                                 # Готовность к ДУ
+      - xAlarmGlobal                                # Общая авария
+      - xFanShield                                  # Шкафной вентилятор
+      - xCCB                                        # Запуск ККБ
+      # Аналоговые/расчётные переменные
+      - rYout                                       # Выход ПИД ТЭН (%)
+      - rYout_CCB                                   # Выход ПИД ККБ (%)
+      - rReserveAO_1                                # Резерв AO 1
+      - rReserveAO_2                                # Резерв AO 2
+      - rReserveAO_3                                # Резерв AO 3
+    var_out:
+      # Multisource-переменные
+      - EM                                          # Моточасы вентилятора (минуты)
+      - cmd                                         # Команда управления
+      - EH                                          # Моточасы вентилятора (часы)
+      # Дискретные входы - А2 (режимы, контакторы ТЭН1)
+      - xAuto                                       # Режим Авто
+      - xStatusRemote                               # Режим ДУ
+      - xStatusBlock                                # Сблокировка
+      - xStatusKM_Fan                               # Отклик контактора вентилятора
+      - xStatusKM1_TEN1                             # Отклик KM1 ТЭН1
+      - xStatusKM2_TEN1                             # Отклик KM2 ТЭН1
+      - xStatusKM3_TEN1                             # Отклик KM3 ТЭН1
+      - xStatusKM4_TEN1                             # Отклик KM4 ТЭН1
+      - xStatusTK_TTR_TEN1                          # Термоконтакт ТТР ТЭН1
+      - xStatusTSshield                             # Термоконтакт шкафного вент.
+      - xStatusTK_Fan                               # Термоконтакт вентилятора
+      - xReserveDI_1                                # Резерв DI 1
+      - xStatusDamp                                 # Заслонка открыта
+      - xReserveDI_2                                # Резерв DI 2
+      - xAlarmFilter1                               # Фильтр 1 загрязнен
+      - xAlarmFilter2                               # Фильтр 2 загрязнен
+      # Дискретные входы - А3 (защиты, автоматы)
+      - xStatusExtLine                              # Питание внешних цепей
+      - xStatusDoor                                 # Дверь шкафа
+      - xPowerStatus                                # Наличие питания
+      - xReserveDI_3                                # Резерв DI 3
+      - xBreakTTR                                   # Пробой ТТР
+      - xFire                                       # Пожар
+      - xStatusQF_Fan                               # Автомат вентилятора
+      - xSeason                                     # Зима/лето (0=зима, 1=лето)
+      - xReserveDI_5                                # Резерв DI 5
+      - xStatusQF_TEN1                              # Автомат ТЭН1
+      - xStatusQF_TEN2                              # Автомат ТЭН2
+      - xStatusTK_TEN1                              # Термоконтакт ТЭН1
+      - xStatusTK_TEN2                              # Термоконтакт ТЭН2
+      - xStatusDPD                                  # Перепад давления вентилятора
+      - xReserveDI_6                                # Резерв DI 6
+      - xReserveDI_7                                # Резерв DI 7
+      # Дискретные входы - А6 (KM5 ТЭН1, контакторы ТЭН2, ККБ)
+      - xStatusKM5_TEN1                             # Отклик KM5 ТЭН1
+      - xStatusKM1_TEN2                             # Отклик KM1 ТЭН2
+      - xStatusKM2_TEN2                             # Отклик KM2 ТЭН2
+      - xStatusKM3_TEN2                             # Отклик KM3 ТЭН2
+      - xStatusKM4_TEN2                             # Отклик KM4 ТЭН2
+      - xStatusKM5_TEN2                             # Отклик KM5 ТЭН2
+      - xStatus_CCB                                 # Работа ККБ
+      - xAlarm_CCB                                  # Авария ККБ
+      - xStatusSup2                                 # Работа смежной Пр (П)
+      - xAlarmSup2                                  # Авария смежной Пр (П)
+      - xReserveDI11                                # Резерв DI 11
+      - xReserveDI12                                # Резерв DI 12
+      - xReserveDI13                                # Резерв DI 13
+      - xReserveDI14                                # Резерв DI 14
+      - xReserveDI15                                # Резерв DI 15
+      - xReserveDI16                                # Резерв DI 16
+      # Аналоговые входы
+      - rTEsup                                      # Температура в канале притока
+      # Уставки (FORTE подписывается)
+      - SP_TEsup                                    # Уставка температуры (°C)
+      - SPmin                                       # Мин. температура датчика (°C)
+      - SPmax                                       # Макс. температура датчика (°C)
+      - SP_Kp                                       # P-коэффициент ПИД
+      - SP_Ti                                       # I-составляющая ПИД
+      - SP_DelAlarmDPD_Fan                          # Задержка аварии DPD (сек)
+      - SP_DelAlarmDamp                             # Задержка аварии заслонки (сек)
+      - SP_DelAlarmBlock                            # Задержка аварии сблокировки (сек)
+      - SP_Blowing                                  # Время обдува (сек)
+      - SP_TPpwm                                    # Период ШИМ (сек)
+      - SP_PeriodControlTTR                         # Период опроса ТТР (сек)
+      - SP_dTemp                                    # Диапазон зоны 1,4 (°C)
+      - SP_DelTimeONstage1                          # Время вкл. 1-й ступени (сек)
+      - SP_DelTimeOFFstage2                         # Время откл. 2-й ступени (сек)
+      - SP_Kp_CCB                                   # P-коэффициент ПИД ККБ
+      - SP_Ti_CCB                                   # I-составляющая ПИД ККБ
+  # Сетевые настройки контроллера
+  ipaddr: 192.168.1.11/24
+  gateway: 192.168.1.1
+  # Модуль А1 - Базовый модуль контроллера
+  slot-1:
+    module: bcbase
+    macaddr: 8c:bf:ea:09:d3:bf
+    modbus_server:
+      tcp_port: 502                                 # SCADA по TCP
+      rtu_addr: 68                                  # Modbus/RTU для АСДУ-ЭМС
+      holding0..5: {var_out: mw0..5}                # %MW0-5: Параметры/аварии/статусы
+      holding6: {var_out: null}                     # %MW6: Резерв
+      holding7: {var_out: null}                     # %MW7: Резерв
+      holding8: {var_out: rTEsup}                   # %MW8: Температура притока (*10, °C)
+      holding9: {var_out: rYout}                    # %MW9: Выход ПИД ТЭН (%)
+      holding10: {var: SPmin}                       # %MW10: Мин. температура (°C)
+      holding11: {var: SPmax}                       # %MW11: Макс. температура (°C)
+      holding12: {var: SP_Kp}                       # %MW12: P-коэффициент ПИД
+      holding13: {var: SP_Ti}                       # %MW13: I-составляющая ПИД
+      holding14: {var: SP_TEsup}                    # %MW14: Уставка температуры (°C)
+      holding15: {var: SP_Blowing}                  # %MW15: Время обдува (сек)
+      holding16: {var: cmd}                         # %MW16: Команды (1=старт, 2=стоп, 3=сброс)
+      holding17: {var: SP_DelAlarmDPD_Fan}          # %MW17: Задержка DPD (сек)
+      holding18: {var: SP_DelAlarmDamp}             # %MW18: Задержка заслонки (сек)
+      holding19: {var: SP_DelAlarmBlock}            # %MW19: Задержка сблокировки (сек)
+      holding20: {var: SP_TPpwm}                    # %MW20: Период ШИМ (сек)
+      holding21: {var: SP_PeriodControlTTR}         # %MW21: Период опроса ТТР (сек)
+      holding22: {var_out: wEH0}                    # %MW22: Моточасы, младш. слово (ч)
+      holding23: {var_out: wEH1}                    # %MW23: Моточасы, старш. слово (ч)
+      holding24: {var_out: wEM0}                    # %MW24: Мотоминуты
+      holding25: {var: SP_dTemp}                    # %MW25: Диапазон зоны 1,4 (°C)
+      holding26: {var: SP_DelTimeONstage1}          # %MW26: Время вкл. 1-й ступени (сек)
+      holding27: {var: SP_DelTimeOFFstage2}         # %MW27: Время откл. 2-й ступени (сек)
+      holding28: {var: SP_Kp_CCB}                   # %MW28: P-коэффициент ПИД ККБ
+      holding29: {var: SP_Ti_CCB}                   # %MW29: I-составляющая ПИД ККБ
+      holding30: {var_out: rYout_CCB}               # %MW30: Выход ПИД ККБ (%)
+    rs485:
+      speed: 9600
+      parity: N
+      bits: 8
+      stop_bits: 1
+  # Модуль А2 - Дискретные входы (режимы, контакторы ТЭН1, фильтры)
+  slot1:
+    module: bcdi
+    in0: {var: xAuto}                               # DI0: режим Авто
+    in1: {var: xStatusRemote}                       # DI1: режим ДУ
+    in2: {var: xStatusBlock}                        # DI2: сблокировка
+    in3: {var: xStatusKM_Fan}                       # DI3: отклик контактора вент.
+    in4: {var: xStatusKM1_TEN1}                     # DI4: отклик KM1 ТЭН1
+    in5: {var: xStatusKM2_TEN1}                     # DI5: отклик KM2 ТЭН1
+    in6: {var: xStatusKM3_TEN1}                     # DI6: отклик KM3 ТЭН1
+    in7: {var: xStatusKM4_TEN1}                     # DI7: отклик KM4 ТЭН1
+    in8: {var: xStatusTK_TTR_TEN1}                  # DI8: термоконтакт ТТР ТЭН1
+    in9: {var: xStatusTSshield}                     # DI9: термоконтакт шкаф. вент.
+    in10: {var: xStatusTK_Fan}                      # DI10: термоконтакт вентилятора
+    in11: {var: xReserveDI_1}                       # DI11: резерв 1
+    in12: {var: xStatusDamp}                        # DI12: заслонка открыта
+    in13: {var: xReserveDI_2}                       # DI13: резерв 2
+    in14: {var: xAlarmFilter1}                      # DI14: фильтр 1 загрязнен
+    in15: {var: xAlarmFilter2}                      # DI15: фильтр 2 загрязнен
+  # Модуль А3 - Дискретные входы (защиты, автоматы, DPD)
+  slot2:
+    module: bcdi
+    in0: {var: xStatusExtLine}                      # DI0: питание внешних цепей
+    in1: {var: xStatusDoor}                         # DI1: дверь шкафа
+    in2: {var: xPowerStatus}                        # DI2: наличие питания
+    in3: {var: xReserveDI_3}                        # DI3: резерв 3
+    in4: {var: xBreakTTR}                           # DI4: пробой ТТР
+    in5: {var: xFire}                               # DI5: пожар
+    in6: {var: xStatusQF_Fan}                       # DI6: автомат вентилятора
+    in7: {var: xSeason}                             # DI7: зима/лето (0=зима, 1=лето)
+    in8: {var: xReserveDI_5}                        # DI8: резерв 5
+    in9: {var: xStatusQF_TEN1}                      # DI9: автомат ТЭН1
+    in10: {var: xStatusQF_TEN2}                     # DI10: автомат ТЭН2
+    in11: {var: xStatusTK_TEN1}                     # DI11: термоконтакт ТЭН1
+    in12: {var: xStatusTK_TEN2}                     # DI12: термоконтакт ТЭН2
+    in13: {var: xStatusDPD}                         # DI13: перепад давл. вентилятора
+    in14: {var: xReserveDI_6}                       # DI14: резерв 6
+    in15: {var: xReserveDI_7}                       # DI15: резерв 7
+  # Модуль А4 - Дискретные выходы (вент., заслонка, ТЭН1, аварии)
+  slot3:
+    module: bcdo
+    out0: {var_out: xFan}                           # DO0: включить вентилятор
+    out1: {var_out: xHeatBan}                       # DO1: запрет нагрева
+    out2: {var_out: xDamp}                          # DO2: открыть заслонку
+    out3: {var_out: xKM4_TEN1}                      # DO3: КМ4 ТЭН1
+    out4: {var_out: xInitialize_TTR}                # DO4: контроль пробоя ТТР
+    out5: {var_out: xKM2_TEN1}                      # DO5: КМ2 ТЭН1
+    out6: {var_out: xKM3_TEN1}                      # DO6: КМ3 ТЭН1
+    out7: {var_out: xPulseWidth}                    # DO7: ШИМ для ТТР
+    out8: {var_out: xFan_TTR_TEN1}                  # DO8: вентилятор ТТР ТЭН1
+    out9: {var_out: xFanShield}                     # DO9: шкафной вентилятор
+    out10: {var_out: xAlarmFan}                     # DO10: авария вентилятора
+    out11: {var_out: xAlarmTEN1}                    # DO11: авария ТЭН1
+    out12: {var_out: xAlarmTEN2}                    # DO12: авария ТЭН2
+    out13: {var_out: xReserveDO_1}                  # DO13: резерв DO 1
+    out14: {var_out: xRemoteStby}                   # DO14: готовность к ДУ
+    out15: {var_out: xAlarmGlobal}                  # DO15: общая авария
+  # Модуль А5 - Дискретные выходы (KM5 ТЭН1, ТЭН2, ККБ, резервы)
+  slot4:
+    module: bcdo
+    out0: {var_out: xKM5_TEN1}                      # DO0: КМ5 ТЭН1
+    out1: {var_out: xKM1_TEN2}                      # DO1: КМ1 ТЭН2
+    out2: {var_out: xKM2_TEN2}                      # DO2: КМ2 ТЭН2
+    out3: {var_out: xKM3_TEN2}                      # DO3: КМ3 ТЭН2
+    out4: {var_out: xKM4_TEN2}                      # DO4: КМ4 ТЭН2
+    out5: {var_out: xKM5_TEN2}                      # DO5: КМ5 ТЭН2
+    out6: {var_out: xReserveDO_11}                  # DO6: резерв DO 11
+    out7: {var_out: xCCB}                           # DO7: запуск ККБ
+    out8: {var_out: xReserveDO_3}                   # DO8: резерв DO 3
+    out9: {var_out: xReserveDO_4}                   # DO9: резерв DO 4
+    out10: {var_out: xReserveDO_5}                  # DO10: резерв DO 5
+    out11: {var_out: xReserveDO_6}                  # DO11: резерв DO 6
+    out12: {var_out: xReserveDO_7}                  # DO12: резерв DO 7
+    out13: {var_out: xReserveDO_8}                  # DO13: резерв DO 8
+    out14: {var_out: xReserveDO_9}                  # DO14: резерв DO 9
+    out15: {var_out: xReserveDO_10}                 # DO15: резерв DO 10
+  # Модуль А6 - Дискретные входы (KM5 ТЭН1, контакторы ТЭН2, ККБ)
+  slot5:
+    module: bcdi
+    in0: {var: xStatusKM5_TEN1}                     # DI0: отклик KM5 ТЭН1
+    in1: {var: xStatusKM1_TEN2}                     # DI1: отклик KM1 ТЭН2
+    in2: {var: xStatusKM2_TEN2}                     # DI2: отклик KM2 ТЭН2
+    in3: {var: xStatusKM3_TEN2}                     # DI3: отклик KM3 ТЭН2
+    in4: {var: xStatusKM4_TEN2}                     # DI4: отклик KM4 ТЭН2
+    in5: {var: xStatusKM5_TEN2}                     # DI5: отклик KM5 ТЭН2
+    in6: {var: xStatus_CCB}                         # DI6: работа ККБ
+    in7: {var: xAlarm_CCB}                          # DI7: авария ККБ
+    in8: {var: xStatusSup2}                         # DI8: работа смежной Пр (П)
+    in9: {var: xAlarmSup2}                          # DI9: авария смежной Пр (П)
+    in10: {var: xReserveDI11}                       # DI10: резерв 11
+    in11: {var: xReserveDI12}                       # DI11: резерв 12
+    in12: {var: xReserveDI13}                       # DI12: резерв 13
+    in13: {var: xReserveDI14}                       # DI13: резерв 14
+    in14: {var: xReserveDI15}                       # DI14: резерв 15
+    in15: {var: xReserveDI16}                       # DI15: резерв 16
+  # Модуль А7 - Аналоговые входы (датчик температуры PT1000)
+  slot6:
+    module: bcai
+    chan0:
+      mode: Pt1000                                  # Тип: PT1000
+      wires: 2                                      # 2-проводное
+      resolution: 0.1                               # 0.1°C
+      interval: 1s                                  # Мин. интервал
+      period: 10s                                   # Период отправки
+      var: rTEsup                                   # Температура в канале притока
+      scale: 10                                     # ×10
+  # Модуль А10 - Аналоговые выходы (управление ККБ)
+  slot7:
+    module: bcao
+    out0: {mode: 0-10V, var_out: rYout_CCB}         # AO0: производительность ККБ (0-10В)
+    out1: {mode: 0-10V, var_out: rReserveAO_1}      # AO1: резерв (0-10В)
+    out2: {mode: 0-10V, var_out: rReserveAO_2}      # AO2: резерв (0-10В)
+    out3: {mode: 0-10V, var_out: rReserveAO_3}      # AO3: резерв (0-10В)

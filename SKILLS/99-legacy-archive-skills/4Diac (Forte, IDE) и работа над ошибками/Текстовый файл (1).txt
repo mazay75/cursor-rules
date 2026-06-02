@@ -1,0 +1,26 @@
+ Иван Корсаков, [19.05.2025 07:31]
+Значения переменных var_err сейчас могут быть такие:
+
+    BBM_ILLEGAL_FUNCTION = 1,
+    BBM_ILLEGAL_DATA_ADDRESS = 2,
+    BBM_ILLEGAL_DATA_VALUE = 3,
+    BBM_SLAVE_DEVICE_FAILURE = 4,
+    BBM_ACKNOWLEDGE = 5,
+    BBM_SLAVE_DEVICE_BUSY = 6,
+    BBM_MEMORY_PARITY_ERROR = 8,
+    BBM_GATEWAY_PATH_UNAVAILABLE = 0xa,
+    BBM_GATEWAY_TARGET_DEVICE_FAILED_TO_RESPOND = 0xb,
+
+    MODBUS_CLIENT_OK = 0,                   /* no error */
+    MODBUS_CLIENT_ERR_LOGGED = 1000,        /* none of the below, see lblog */
+    MODBUS_CLIENT_ERR_INVAL = 999,          /* invalid op args */
+    MODBUS_CLIENT_ERR_VAR = 998,            /* !var_valid in write ops */
+    MODBUS_CLIENT_ERR_VARSHORT = 997,       /* insufficient var data length */
+    MODBUS_CLIENT_ERR_CONNECT = 996,        /* connection error */
+    MODBUS_CLIENT_ERR_EXCEPTION0 = 995,     /* exception with code=0 */
+    MODBUS_CLIENT_ERR_FN_MISMATCH,          /* wrong fn code in the response */
+    MODBUS_CLIENT_ERR_RESPADDR,             /* wrong reg addr in the response */
+    MODBUS_CLIENT_ERR_RESPLEN,  /* improper response length */
+    MODBUS_CLIENT_ERR_RESPDATA, /* improper data in the response */
+    MODBUS_CLIENT_ERR_SHORTWRITE, /* "cannot happen"? */
+    MODBUS_CLIENT_ERR_TIMEOUT, /* response_timeout reached */

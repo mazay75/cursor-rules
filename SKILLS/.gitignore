@@ -1,0 +1,10 @@
+# GitHub: один файл >100 MB ломает push
+**/RECOVERY_FROM_DATA_BATCH/conversations.json
+
+# Канон плейбуков ИОшника живёт в E:\CURSOR\IO_ASSISTANT_SKILLS (repo io-assistant-skills)
+/IO_ASSISTANT_SKILLS/
+
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

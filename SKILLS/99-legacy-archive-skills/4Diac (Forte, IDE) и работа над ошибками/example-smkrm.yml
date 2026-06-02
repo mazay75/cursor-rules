@@ -1,0 +1,246 @@
+
+SMKRM:
+  # Настройки системного времени
+  clock:
+    TZ: MSK                                         # Московский часовой пояс (UTC+3)
+    sntp_server: pool.ntp.org                       # Основной NTP-сервер
+    sntp_server2: time.windows.com                  # Резервный NTP-сервер
+    sntp_smooth: y                                  # Плавная корректировка времени
+  # Глобальные переменные контроллера
+  var:
+    cmd: {multisource: y, init: 0}                  # Команда: 1=старт, 2=стоп, 3=сброс аварий
+    wCmd_Mode: {multisource: y, init: 0}             # Режим: 1=Авто, 2=ДУ
+    wCmd_KM: {multisource: y, init: 0}              # Главный контактор: 1=вкл, 2=выкл
+    wCmd_C1: {multisource: y, init: 0}              # Конденсатор C1: 1=вкл, 2=выкл
+    wCmd_C2: {multisource: y, init: 0}              # Конденсатор C2: 1=вкл, 2=выкл
+    wCmd_C3: {multisource: y, init: 0}              # Конденсатор C3: 1=вкл, 2=выкл
+    wCmd_C4: {multisource: y, init: 0}              # Конденсатор C4: 1=вкл, 2=выкл
+    wCmd_Fan_ShU: {multisource: y, init: 0}         # Вентилятор ШУ: 1=вкл, 2=выкл
+    wCmd_Fan_ShD: {multisource: y, init: 0}         # Вентилятор ШД: 1=вкл, 2=выкл
+    SP_rAlarmTEmin: {retain: y, init: -100}          # Мин. температура датчика, ниже — авария (°C)
+    SP_rAlarmTEmax: {retain: y, init: 100}           # Макс. температура датчика, выше — авария (°C)
+    SP_rCurKM1on: {retain: y, init: 5}              # Ток включения C1 (0.5А *10)
+    SP_rCurKM1off: {retain: y, init: 4}             # Ток выключения C1 (0.4А *10)
+    SP_rCurKM2on: {retain: y, init: 6}              # Ток включения C2 (0.6А *10)
+    SP_rCurKM2off: {retain: y, init: 5}             # Ток выключения C2 (0.5А *10)
+    SP_rCurKM3on: {retain: y, init: 7}              # Ток включения C3 (0.7А *10)
+    SP_rCurKM3off: {retain: y, init: 6}             # Ток выключения C3 (0.6А *10)
+    SP_rCurKM4on: {retain: y, init: 8}              # Ток включения C4 (0.8А *10)
+    SP_rCurKM4off: {retain: y, init: 7}             # Ток выключения C4 (0.7А *10)
+    SP_uiDelKMon: {retain: y, init: 10}             # Задержка включения конденсаторов (сек)
+    SP_uiDelKMoff: {retain: y, init: 5}             # Задержка выключения конденсаторов (сек)
+    SP_TE_FanOn_ShU: {retain: y, init: 40}          # Температура вкл вентиляции ШУ (°C)
+    SP_TE_FanOff_ShU: {retain: y, init: 35}         # Температура выкл вентиляции ШУ (°C)
+    SP_TE_FanOn_ShD: {retain: y, init: 45}          # Температура вкл вентиляции ШД (°C)
+    SP_TE_FanOff_ShD: {retain: y, init: 40}         # Температура выкл вентиляции ШД (°C)
+#    iCurrent: {multisource: y, init: 0}  # Значение тока (для SCADA)
+
+  # Логика управления (Forte)
+  forte:
+    enable: y                                       # Включить выполнение логики
+    var:
+      - cmd
+      - mw0..5
+      - wCmd_Mode
+      - wCmd_KM
+      - wCmd_C1
+      - wCmd_C2
+      - wCmd_C3
+      - wCmd_C4
+      - wCmd_Fan_ShU
+      - wCmd_Fan_ShD
+      - xKM
+      - xKM_C1
+      - xKM_C2
+      - xKM_C3
+      - xKM_C4
+      - xFan_ShU
+      - xFan_ShD
+      - xFire
+      - xMode_0
+      - xReserveDO_1
+      - xRemoteStdby
+      - xAlarmGlobal
+      - xAlarmU
+      - xAlarmKM
+      - xAlarmQF_C1
+      - xAlarmQF_C2
+      - xAlarmQF_C3
+      - xAlarmQF_C4
+      - xAlarmKM_C1
+      - xAlarmKM_C2
+      - xAlarmKM_C3
+      - xAlarmKM_C4
+      - xAlarmTE_ShU
+      - xAlarmTE_ShD_A
+      - xAlarmTE_ShD_B
+      - xAlarmTE_ShD_C
+#      - iCurrent
+    var_out:
+      - xStatusU
+      - xSmokeShU
+      - xSmokeShD
+      - xStatusKM
+      - xStatusQF_C1
+      - xStatusQF_C2
+      - xStatusQF_C3
+      - xStatusQF_C4
+      - xStatusKM_C1
+      - xStatusKM_C2
+      - xStatusKM_C3
+      - xStatusKM_C4
+      - xReserveDI_1..4
+      - rTE_ShU
+      - rTE_ShD_A
+      - rTE_ShD_B
+      - rTE_ShD_C
+      - iCurrent
+      - xAuto
+      - xRemote
+      - SP_rAlarmTEmin
+      - SP_rAlarmTEmax
+      - SP_rCurKM1on
+      - SP_rCurKM1off
+      - SP_rCurKM2on
+      - SP_rCurKM2off
+      - SP_rCurKM3on
+      - SP_rCurKM3off
+      - SP_rCurKM4on
+      - SP_rCurKM4off
+      - SP_uiDelKMon
+      - SP_uiDelKMoff
+      - SP_TE_FanOn_ShU
+      - SP_TE_FanOff_ShU
+      - SP_TE_FanOn_ShD
+      - SP_TE_FanOff_ShD
+      - cmd
+      - wCmd_Mode
+      - wCmd_KM
+      - wCmd_C1
+      - wCmd_C2
+      - wCmd_C3
+      - wCmd_C4
+      - wCmd_Fan_ShU
+      - wCmd_Fan_ShD
+
+  ipaddr: 192.168.1.12/24
+  gateway: 192.168.1.1
+
+  # Модуль А1 - Базовый модуль контроллера
+  slot-1:
+    module: bcbase
+    macaddr: 8c:bf:ea:06:a6:87
+    modbus_server:
+      tcp_port: 502                                 # SCADA подключается по TCP порту 502
+      holding0..5: {var_out: mw0..5}
+      holding7: {var: SP_rAlarmTEmin}               # %MW7: Мин. температура датчика (°C)
+      holding8: {var: SP_rAlarmTEmax}               # %MW8: Макс. температура датчика (°C)
+      holding9: {var: SP_rCurKM1on}
+      holding10: {var: SP_rCurKM1off}
+      holding11: {var: SP_rCurKM2on}
+      holding12: {var: SP_rCurKM2off}
+      holding13: {var: SP_rCurKM3on}
+      holding14: {var: SP_rCurKM3off}
+      holding15: {var: SP_rCurKM4on}
+      holding16: {var: cmd}                         # %MW16: Команды (1=старт, 2=стоп, 3=сброс)
+      holding17: {var: SP_rCurKM4off}
+      holding18: {var: SP_uiDelKMon}
+      holding19: {var: SP_uiDelKMoff}
+      holding20: {var: SP_TE_FanOn_ShU}
+      holding21: {var: SP_TE_FanOff_ShU}
+      holding22: {var: SP_TE_FanOn_ShD}
+      holding23: {var: SP_TE_FanOff_ShD}
+      holding30: {var_out: rTE_ShU}                 # %MW30: Температура в ШУ (°C, *10)
+      holding31: {var_out: rTE_ShD_A}
+      holding32: {var_out: rTE_ShD_B}
+      holding33: {var_out: rTE_ShD_C}
+      holding34: {var_out: iCurrent}                # %MW34: Ток (А)
+      holding50: {var: wCmd_Mode}                   # %MW50: Режим (1=Авто, 2=ДУ)
+      holding51: {var: wCmd_KM}
+      holding52: {var: wCmd_C1}
+      holding53: {var: wCmd_C2}
+      holding54: {var: wCmd_C3}
+      holding55: {var: wCmd_C4}
+      holding56: {var: wCmd_Fan_ShU}
+      holding57: {var: wCmd_Fan_ShD}
+    # RS-485 порт для опроса амперметра
+    rs485:
+      speed: 9600                                   # Скорость передачи RS485
+      parity: N
+      bits: 8
+      stop_bits: 1
+    # Опрос амперметра А7 по RS-485 (Modbus RTU Master)
+    modbus_client:
+      addr: 1                                       # Modbus slave address амперметра
+      response_timeout: 1s
+      holding17: {var: iCurrent, period: 100ms}     # Регистр 17: ток
+
+  # Модуль А2 - Дискретные входы
+  slot1:
+    module: bcdi
+    in0: {var: xStatusU}                            # DI0: входное напряжение в норме
+    in1: {var: xReserveDI_1}
+    in2: {var: xReserveDI_2}
+    in3: {var: xSmokeShU}                           # DI3: задымление ШУ
+    in4: {var: xSmokeShD}
+    in5: {var: xReserveDI_3}
+    in6: {var: xReserveDI_4}
+    in7: {var: xStatusKM}                           # DI7: отклик от главного контактора KM
+    in8: {var: xStatusQF_C1}
+    in9: {var: xStatusQF_C2}
+    in10: {var: xStatusQF_C3}
+    in11: {var: xStatusQF_C4}
+    in12: {var: xStatusKM_C1}
+    in13: {var: xStatusKM_C2}
+    in14: {var: xStatusKM_C3}
+    in15: {var: xStatusKM_C4}
+
+  # Модуль А3 - Дискретные выходы
+  slot2:
+    module: bcdo
+    out0: {var_out: xKM_C1}                         # DO0: включить контактор C1
+    out1: {var_out: xKM_C2}
+    out2: {var_out: xKM_C3}
+    out3: {var_out: xKM_C4}
+    out4: {var_out: xKM}                            # DO4: включить главный контактор
+    out5: {var_out: xFan_ShU}
+    out6: {var_out: xFan_ShD}
+    out7: {var_out: xReserveDO_1}
+    out8: {var_out: xFire}                          # DO8: включить режим "Пожар"
+    out9: {var_out: xMode_0}
+
+  # Модуль А4 - Аналоговые входы (датчики температуры PT1000)
+  slot3:
+    module: bcai
+    chan0:
+      mode: Pt1000
+      wires: 2
+      resolution: 0.1
+      interval: 1s
+      period: 10s
+      var: rTE_ShU                                  # Температура в ШУ
+      scale: 10                                     # Коэффициент масштабирования (×10)
+    chan1:
+      mode: Pt1000
+      wires: 2
+      resolution: 0.1
+      interval: 1s
+      period: 10s
+      var: rTE_ShD_A
+      scale: 10
+    chan2:
+      mode: Pt1000
+      wires: 2
+      resolution: 0.1
+      interval: 1s
+      period: 10s
+      var: rTE_ShD_B
+      scale: 10
+    chan3:
+      mode: Pt1000
+      wires: 2
+      resolution: 0.1
+      interval: 1s
+      period: 10s
+      var: rTE_ShD_C
+      scale: 10

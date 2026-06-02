@@ -1,0 +1,61 @@
+# /etc/udev/rules.d/90-scada-serial.rules
+#
+# Стабильные читаемые имена COM-портов для SCADA Alpha на сервере Яхромской.
+#
+# КОНТЕКСТ: драйвер npreal2 v6.0 (RPM) создаёт устройства в HEX-формате
+# с ведущим нулём: ttyMoxa00, ttyMoxa04, ttyMoxa08, ttyMoxa0c и т.д.
+# OMX-проект (SurstLDL_v10.8) ожидает ДЕСЯТИЧНЫЕ имена без нуля:
+# ttyMoxa0, ttyMoxa4, ttyMoxa8, ttyMoxa12.
+#
+# Каждое правило создаёт ДВА симлинка:
+#   1. /dev/scada/usoN-comM  — человеческое имя для документации и диагностики
+#   2. /dev/ttyMoxaNN        — имя в десятичном формате для совместимости с OMX
+#
+# Раскладка соответствует SurstLDL_v10.8, глобальная секция sb:serial-port
+# (строки 5110–5117 OMX). При замене драйвера / добавлении NPort правится
+# только этот файл.
+#
+# Активация после правки:
+#   sudo udevadm control --reload
+#   sudo udevadm trigger
+# Проверка:
+#   ls -l /dev/scada/
+#   ls -l /dev/ttyMoxa0 /dev/ttyMoxa12    # должны быть симлинки
+#   readlink /dev/ttyMoxa12               # должен показать ttyMoxa0c
+#
+# Версия файла: 2.0 (синхронно с SurstLDL_v10.8.omx, npreal2 v6.0 RPM).
+#
+# ИЗВЕСТНАЯ ПРОБЛЕМА В OMX:
+#   В USO2_NPortModule (строка 5345) для COM2 указан ttyMoxa8, хотя
+#   в глобальной секции (строка 5113) правильно ttyMoxa5. Это баг OMX —
+#   при открытии в Dev Studio исправить ttyMoxa8 → ttyMoxa5 в USO2_NPortModule.
+#   До исправления USO2_COM2 в Alpha может связываться с физическим .193 COM1.
+
+# Регистрация: mxaddsvr 192.168.1.191 4 → minor 0..3 = USO_1 (NPort .191)
+KERNEL=="ttyMoxa00", SYMLINK+="scada/uso1-com1 ttyMoxa0",  GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa01", SYMLINK+="scada/uso1-com2 ttyMoxa1",  GROUP="dialout", MODE="0660"
+# Резерв: COM3/COM4 NPort USO_1 (не используются в v10.8)
+KERNEL=="ttyMoxa02", GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa03", GROUP="dialout", MODE="0660"
+
+# Регистрация: mxaddsvr 192.168.1.192 4 → minor 4..7 = USO_2 (NPort .192)
+KERNEL=="ttyMoxa04", SYMLINK+="scada/uso2-com1 ttyMoxa4",  GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa05", SYMLINK+="scada/uso2-com2 ttyMoxa5",  GROUP="dialout", MODE="0660"
+# Резерв: COM3/COM4 NPort USO_2
+KERNEL=="ttyMoxa06", GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa07", GROUP="dialout", MODE="0660"
+
+# Регистрация: mxaddsvr 192.168.1.193 4 → minor 8..11 = USO_3 (NPort .193)
+KERNEL=="ttyMoxa08", SYMLINK+="scada/uso3-com1 ttyMoxa8",  GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa09", SYMLINK+="scada/uso3-com2 ttyMoxa9",  GROUP="dialout", MODE="0660"
+# Резерв: COM3/COM4 NPort USO_3
+KERNEL=="ttyMoxa0a", GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa0b", GROUP="dialout", MODE="0660"
+
+# Регистрация: mxaddsvr 192.168.1.194 4 → minor 12..15 = USO_4 (NPort .194)
+# NPort.194 COM1 → hex ttyMoxa0c = decimal ttyMoxa12 (как в OMX глобальной секции)
+KERNEL=="ttyMoxa0c", SYMLINK+="scada/uso4-com1 ttyMoxa12", GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa0d", SYMLINK+="scada/uso4-com2 ttyMoxa13", GROUP="dialout", MODE="0660"
+# Резерв: COM3/COM4 NPort USO_4
+KERNEL=="ttyMoxa0e", GROUP="dialout", MODE="0660"
+KERNEL=="ttyMoxa0f", GROUP="dialout", MODE="0660"
