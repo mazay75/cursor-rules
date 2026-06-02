@@ -1,0 +1,21 @@
+# Alpha SCADA: автоподхват инструкций в начале диалога
+
+Перед началом любой задачи по Alpha SCADA агент обязан прочитать:
+
+1. `E:\CURSOR\PROJECT ИОШНИК И ЯМЛЫ\00_ПАМЯТКА_ПЕРЕД_СМЕНОЙ_ЧАТА.md`
+2. `E:\CURSOR\IO_ASSISTANT_SKILLS\00_START_HERE.md`
+3. `E:\CURSOR\IO_ASSISTANT_SKILLS\Стандарты\00_VERSION_BUMP_MANDATORY.md`
+4. `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-session-fasttrack\SKILL.md`
+
+Для задач Alpha SCADA по умолчанию:
+
+- Разделять уровни: PLC, IOS (`root...`), HMI (`_init`).
+- Сначала проверять источник в DevStudio, затем публикацию IOS, затем привязки HMI.
+- По шаговым действиям в DevStudio давать пользователю инструкции по одному шагу.
+- Не смешивать контуры: DevStudio (Windows) и сервер RedOS (рантайм).
+
+Если пользователь просит "сделай skill/правило", агент обязан:
+
+1. Создать или обновить skill в `E:\CURSOR\SKILLS\...`.
+2. Создать или обновить правило в `E:\CURSOR\.cursor\rules\...`.
+3. Коротко отчитаться, какие файлы добавлены/обновлены.

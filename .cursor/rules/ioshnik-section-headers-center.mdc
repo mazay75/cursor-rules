@@ -1,0 +1,51 @@
+---
+description: ИОшник — заголовки секций (СТАТУСЫ/АВАРИИ/…) всегда merge + center; финальный pass перед save
+alwaysApply: true
+---
+
+# ИОшник: заголовки секций — merge + center (железное правило)
+
+## Проблема
+
+После `insert_rows`, `_unmerge_row_band` (dual-fan MW), пересборки АСДУ заголовки **СТАТУСЫ / АВАРИИ / УСТАВКИ / КОМАНДЫ** (и **ВХОДЫ / ВЫХОДЫ** на основном листе) теряют **merge** — текст остаётся только в col A и визуально «уезжает влево».
+
+## Обязательный финальный pass
+
+Перед **любым** `save` перечня сигналов (`.xlsx`), если в пайплайне были правки MW, АСДУ, dual-fan или границ:
+
+```python
+from rebuild_asdu_sheet import repair_workbook_section_headers
+repair_workbook_section_headers(wb)
+```
+
+Вызывается **последним** шагом (после `apply_medium_borders`, после `rebuild_asdu_from_main`).
+
+## Канон оформления
+
+| Лист | Диапазон merge | Выравнивание |
+| --- | --- | --- |
+| Основной | **A:H** | `horizontal="center"`, `wrapText=True` |
+| АСДУ | **A:F** | то же |
+
+- **Не** использовать `centerContinuous` — только **merge + center**.
+- Medium-рамка сверху/снизу — на **всех** ячейках диапазона **до** merge (иначе Excel рисует линию только над col A).
+- Заливка секции: `#D9E1F2`, шрифт жирный.
+
+## Реализация
+
+- `repair_main_section_headers()` — основной лист
+- `repair_asdu_section_borders()` — лист АСДУ
+- `repair_workbook_section_headers(wb)` — оба листа
+- Встроено в `finalize_vvr_ioshnik.finalize_workbook()`
+
+## Проверка перед выдачей
+
+Для каждого заголовка секции: merge существует, `alignment.horizontal == "center"`, col B пустая.
+
+## Связь
+
+- **`E:\CURSOR\.cursor\rules\ioshnik-vvr-dual-fan.mdc`** — ВВр dual-fan (наименования, пайплайн, validate)
+- `E:\CURSOR\IO_ASSISTANT_SKILLS\build-ioshnik-from-scheme\rebuild_asdu_sheet.py`
+- `finalize_vvr_ioshnik.py`
+- Названия аварий dual-fan — только эталон **ШСАУ-В6и_В6ир v2.1** (`xAlarmFan1` → «Авария **В** (обобщенная)», `xAlarmFan2` → «Авария **Вр** (обобщенная)»), **не** «Авария П …».
+- **Все** наименования dual-fan (ВХОДЫ/СТАТУСЫ/АВАРИИ/ВЫХОДЫ): `apply_vvr_etalon_naming()` из **`vvr_etalon_naming.py`**, источник — **`перечень сигналов ШСАУ-В6и_В6ир_v2.1.xlsx`** (ручная правка). **Запрещено** выдумывать («Защита автоматического выключателя», «Защита вентилятора 1 (QF)» и т.п.).

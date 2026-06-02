@@ -1,0 +1,61 @@
+---
+description: Alpha SCADA — guides, Инструкция_* имена, didactic объём, PDF pandoc+Edge
+alwaysApply: true
+---
+
+# Поставочные инструкции Alpha SCADA
+
+## Перед задачей «инструкция / PDF»
+
+1. `E:\CURSOR\SKILLS\06-docs-pipeline\md-to-pdf-pandoc-edge\SKILL.md` — сборка PDF
+2. `E:\CURSOR\SKILLS\06-docs-pipeline\didactic-tech-writing\SKILL.md` — **обязательный** стиль, если инструкция для человека (не черновик агента)
+3. `E:\CURSOR\SKILLS\06-docs-pipeline\didactic-tech-writing\ALPHA_HMI_INSTRUCTION_STYLE.md` — чек-лист перед save
+4. `E:\CURSOR\WORK_CURSOR\02-Alpha-SCADA\guides\README.md` — каталог и скрипты
+
+### Стиль текста (договорённость 2026-05-29)
+
+По запросу пользователя («очень подробно», «с аналогиями в теории», «хочу разбираться», «не ленись на слова»):
+
+- **Учебник**, не телеграф: теория **до** XML, аналогии **в каждом** крупном разделе, промежуточные итоги
+- **Не сжимать** готовый v1.x при правке по смыслу — bump → новая `_vX.Y`, расширять, не урезать
+- Эталон объёма и структуры: `Инструкция_HMI_*_Яхромская_v1.2.md` в `guides\`
+
+## Каталог и имя
+
+| | |
+| --- | --- |
+| **Каталог** | `E:\CURSOR\WORK_CURSOR\02-Alpha-SCADA\guides\` |
+| **Имя** | `Инструкция_<тема>_vX.Y.md` / `.pdf` (кириллица, `_v` только перед версией) |
+| **YAML** | `revision: "X.Y"` = суффикс в имени; `title`, `subtitle` — для обложки PDF |
+
+## Сборка PDF (утверждённый формат, не XeLaTeX)
+
+- `guides\_assets\build-pdf.ps1` (pandoc → HTML + `style.css` → Edge `--print-to-pdf`)
+- Обёртка: `guides\build-instrukciya-*.ps1`
+- **Запрещено** для `Инструкция_*`: `xelatex`, `instrukciya-*.md` в `…\SCADA\HMI\guides\`
+
+## Запрещено
+
+- `instrukciya-…`, `instruction-…`, `__build.pdf`
+- Перезапись замороженного `_vX.Y` после изменения по смыслу (`00_VERSION_BUMP_MANDATORY.md`)
+
+## Примеры (актуальные)
+
+```
+guides\Инструкция_датчики_Modbus_не_на_связи_ARM-A_v1.2.pdf
+guides\Инструкция_HMI_кнопка_Настройки_ribbon_ARM-A_v1.3.pdf
+guides\Инструкция_HMI_лента_TobRibbon_Яхромская_v1.2.pdf
+guides\Инструкция_HMI_кнопка_Проект_Яхромская_v1.2.pdf
+```
+
+## HMI `…\SCADA\HMI\guides\`
+
+Только редирект; поставка — в `02-Alpha-SCADA\guides\`. Устаревшее: `guides\_archive\deprecated-instrukciya-translit-v1.0\`.
+
+## История правила
+
+| Версия | Дата | Что |
+| --- | --- | --- |
+| v1.2 | 2026-05-29 | Стиль **didactic**: объём, аналогии, эталоны v1.2; чек-лист `ALPHA_HMI_INSTRUCTION_STYLE.md`; триггеры фраз пользователя. |
+| v1.1 | 2026-05-29 | Каталог `guides\`, Edge, запрет XeLaTeX/translit. |
+| v1.0 | 2026-05-29 | Первое alwaysApply: `Инструкция_*`, кириллица. |

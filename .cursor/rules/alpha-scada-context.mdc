@@ -1,0 +1,125 @@
+---
+description: Alpha SCADA — многостанционный проект (Яхромская, Физтех, другие). Контекст, пути, OMX-структура, грабли. Читать при любой задаче по Alpha SCADA.
+alwaysApply: true
+---
+
+# Alpha SCADA: контекст проекта (не угадывать — читать)
+
+## Это многостанционный проект
+
+В одном `SurstLDL.omx` могут жить **несколько доменов** одновременно (разные станции). Открываешь файл — **уточняй у пользователя**, какой домен нужен. Не путать данные одной станции с другой.
+
+Известные станции:
+| Домен в OMX | Станция | Строки в omx (примерно) |
+|---|---|---|
+| `Yachromskaya` | Яхромская | 3841–5119 |
+| `FizTech` | Физтех | 10401–12518 |
+
+**Правило:** при задаче по Яхромской — работать только в домене `Yachromskaya`. При задаче по Физтеху — только в `FizTech`. Никогда не применять правки из одного домена к другому.
+
+## Эталонный OMX (текущая версия)
+
+**Яхромская — актуальная рабочая линия IOS `SurstLDL_v11.3`** (путь ниже — **источник истины** для правок OMX под Яхромскую). На диске рядом лежат **`SurstLDL_v11.4`…`v11.8`** (эволюция / хроника сессий, в т.ч. DiagSHO с тире и CLI-сборка) — **не** подменять эталон **v11.3** без явной задачи.
+```
+E:\CURSOR\WORK_CURSOR\02-Alpha-SCADA\Яхромская\SCADA\DevStudio\SurstLDL_v11.3\SurstLDL\SurstLDL.omx
+```
+- **HMI Run на ARM-A:** **`v5.9`** — `deploy_hmi_v5.9_run.sh`. **`v5.8` — брак**; **`v5.7` заморожена**. Подъём версии папки HMI: **`SKILLS\01-alpha-scada\alpha-scada-yakhromskaya-temp-hmi-v45\VERSIONING_HMI.md`**. IOS: **`SurstLDL_v11.3`**.
+- **arm-lab (эксперименты ленты):** **`SURST_Yachromskaya v9.9`** — **заморожен** эталон мягкого градиента TobRibbon; деплой только через **`E:\CURSOR\tmp\run_deploy_gradient_v99.py`** (источник **`TobRibbon_v99_current.omobj`**). **Run** после правок ленты/«Обзор»: эталон ленты **`SURST_Yachromskaya v10.6`**; **номер папки для полного деплоя** — в **`…\guides\HMI_ARM_LAB_DEPLOY_CANON.json`** (поле `hmi_folder_version`, сейчас обычно **`11.0`**, плитка ША: **`NameObject` = `SHA.SHA`**); запуск **`python E:\CURSOR\tmp\run_deploy_hmi_arm_lab_from_canon.py`** → **`HMI_ARM_LAB_DEPLOY_OK`**. Старый **`run_deploy_hmi_v102…`** — редирект. **`v10.2`…`v10.5`**, **`v10.1`** и **`v10.0`** в репо **заморожены**. **Не** заливать на v9.9 **`TobRibbon`** из **`…\SURST_Yachromskaya v9.8\`** без сверки. Детали: **`alpha-scada-yakhromskaya-temp-hmi-v45\RIBBON_TOBRIBBON_PLAYBOOK.md`**, чеклист **`…\guides\HMI_ARM_LAB_DEPLOY_CHECKLIST.md`**.
+- **v11.5** — брак (ШРО); **v11.7** — короткие подписи (`Щ1.2`) — заморожена; **v11.8** — ветка на диске (хроника 48h, см. скиллы **diagsho** / **48h-chronicle**), не путать с **v11.3** без задачи.
+
+## Карта NPort: Яхромская (v10.9, актуально)
+
+| УСО | IP NPort | COM1 Linux | COM2 Linux |
+|---|---|---|---|
+| USO_1 | 192.168.1.191 | `/dev/ttyMoxa00` | `/dev/ttyMoxa01` |
+| USO_2 | 192.168.1.192 | `/dev/ttyMoxa04` | `/dev/ttyMoxa05` |
+| USO_3 | 192.168.1.193 | `/dev/ttyMoxa08` | `/dev/ttyMoxa09` |
+| USO_4 | 192.168.1.194 | `/dev/ttyMoxa0c` | `/dev/ttyMoxa0d` |
+
+Имена в формате **hex с нулём** — именно так создаёт файлы драйвер `npreal2 v6.x`. В v10.9 OMX уже использует эти имена напрямую, симлинки не нужны.
+
+## Два уровня правки портов в Dev Studio
+
+При изменении `ttyMoxa*` — менять **оба** места:
+1. **PLC**: `Yachromskaya → USO_X → Crate1 → USO_X_NPortModule` (ПКМ → свойства порта)
+2. **Сервер**: `Yachromskaya → ARM_A → список /dev/ttyMoxa*` (ПКМ → Переименовать)
+
+## Температурные датчики Яхромской (Modbus RTU)
+
+| Объект | Шина | Slave ID | Примечание |
+|---|---|---|---|
+| `TempVestib_1` | USO_3 COM2 (`ttyMoxa09`) | 2 | вестибюль 1 |
+| `TempVestib_2` | USO_4 COM2 (`ttyMoxa0d`) | 1 | вестибюль 2 |
+| `TempStreet` | USO_4 COM2 (`ttyMoxa0d`) | 2 | улица, **та же шина**, что TempVestib_2 |
+
+## Сервер ARM-A Яхромская
+
+- IP: `192.168.1.10`, ОС: РЕД ОС 7.3, ядро: `6.1.170`
+- Драйвер Moxa: `npreal2 v6.x` (установлен, автостарт)
+- Сервис `npreal2-aliases.service` — создаёт decimal-симлинки (нужен был для v10.8, в v10.9 **не нужен**, можно отключить)
+
+## Неотложные задачи (очередь)
+
+**Полный список «на что обратить внимание» и что ещё сделать по Яхромской** — читать при напоминании пользователю:
+
+`E:\CURSOR\WORK_CURSOR\02-Alpha-SCADA\Яхромская\SCADA\SCADA_очередь_и_на_что_обратить_внимание.md`
+
+Кратко (2026-05-27): HMI **v5.9** на станции; IOS **v11.3** (актуальная рабочая; на диске также **v11.4…v11.8**); **клон на 2-й диск заблокирован** (в `lsblk` только `sda`); смотреть нагрузку `alpha.server`, Modbus quality 88, UPS SNMP; вернуть моргание «Диагностика» — только v5.10+.
+
+- 🔴 **Резерв / клон:** второй SSD не виден ОС — установить диск → `lsblk` → Acronis/Clonezilla (см. документ выше). RAID VROC — отдельно: `Инструкция_восстановление_RAID_ASUS_P12R-E_v2.0.docx` на Я.Диске.
+- 🟡 **Регламент:** preflight, `npreal2-aliases` off, матрица NPort.
+- 🟡 **Ядро Физтеха** (другой домен в OMX): `uname -r` при доступе.
+
+## DiagSHO (диагностика шкафов освещения)
+
+- Экран HMI: `SURST_Yachromskaya v5.0\objects\DiagSHO_2.omobj` (кнопка ленты «Диагностика щитов»).
+- Подпись плитки = **`DiagSho.Comment`** = **`Title`** с тире (пример: `Щ-1.1`, `ЯАОТ-1`, `ЩММ-2`); детали и эволюция по версиям OMX — **`alpha-scada-yakhromskaya-diagsho`** (на диске см. также **v11.8** как отдельная ветка).
+- **STOP:** не конвертировать `Щ`→`ШРО`; не править `Gr*` при починке `DiagSho`.
+- Регламент: `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-yakhromskaya-diagsho\SKILL.md`.
+
+## Скиллы — что читать по теме
+
+| Задача | Скилл |
+|---|---|
+| **DiagSHO, подписи щитов на диагностике** | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-yakhromskaya-diagsho\SKILL.md` |
+| NPort, Real TTY, ttyMoxa, ENXIO на объекте | `E:\CURSOR\SKILLS\01-alpha-scada\moxa-nport-redos-alpha\SKILL.md` (v1.12); PDF: `guides\Инструкция_датчики_Modbus_не_на_связи_ARM-A_v1.2.pdf` |
+| **Хроника сессии 27–29.05 (всё что делали)** | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-yakhromskaya-48h-chronicle\SKILL.md` |
+| **Клон диска ARM-A (I944/H935)** | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-arm-a-disk-clone\SKILL.md` |
+| **Туннель / YAAOT / групповое освещение** | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-yakhromskaya-tunnel-hmi\SKILL.md` |
+| **Сборка IOS без GUI (`devstudio.cli`, `.solution`)** | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-devstudio-cli-headless\SKILL.md` |
+| Dev Studio, типы, привязки, журнал | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-session-fasttrack\SKILL.md` |
+| Яхромская: пути, версии OMX/HMI | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-yakhromskaya-temp-hmi-v45\SKILL.md` |
+| **Лента TobRibbon (активная вкладка, градиент/полоска)** | `…\alpha-scada-yakhromskaya-temp-hmi-v45\RIBBON_TOBRIBBON_PLAYBOOK.md`; журнал `…\HMI\RIBBON_NAV_VARIANTS.md` |
+| HMI: крест в круге vs «!» (TCP/RTU) | `E:\CURSOR\WORK_CURSOR\02-Alpha-SCADA\guides\Памятка_HMI_индикаторы_связи_Яхромская_v1.0.md` |
+| PDF-инструкции (имена `Инструкция_*`, сборка) | `alpha-scada-instruction-filenames.mdc`; `guides\build-instrukciya-*.ps1` |
+| Платформа Alpha в целом | `E:\CURSOR\SKILLS\01-alpha-scada\alpha-scada-platform\SKILL.md` |
+
+## Офлайн-документация Alpha (закреплено)
+
+**Путь:** `D:\АВТОМАТИКА И ДИСПЕТЧЕРИЗАЦИЯ\Alpha\руководства, справочники` — при ответах по Alpha HMI / Designer / Viewer / OM **сначала** сверяться с PDF/CHM здесь (детали и порядок — `02-Alpha-SCADA\README.md`, скилл **`alpha-scada-platform`**).
+
+## Матрица NPort (живой документ)
+
+```
+E:\CURSOR\WORK_CURSOR\02-Alpha-SCADA\Moxa NPort\YAKHROMSKAYA_NPORT_MATRIX_SurstLDL_v10.8.md
+```
+(v1.4 — актуальна для v10.9)
+
+## История версий правила
+
+| Версия | Что |
+|---|---|
+| v2.4 | 2026-05-29: **arm-lab Run** — канон **`11.0`**: HMI **`NameObject` = `SHA.SHA`** для **`DiagSurst_SHA_1`** (`GlobalTcpRoot`=`root`, без **`Object.`**); OMX подписи **`DiagCS`** в **v11.8** и др. |
+| v2.3 | 2026-05-29: **arm-lab Run** — канон **`HMI_ARM_LAB_DEPLOY_CANON.json`** обычно **`10.9`** (`DiagSurst_SHA` без `SubString` для ША); эталон ленты **v10.6**. |
+| v2.2 | 2026-05-29: **IOS актуален `SurstLDL_v11.3`** (путь OMX); **v11.4…v11.8** — соседние папки на диске, не путать без задачи. **arm-lab Run:** номер деплоя из **`HMI_ARM_LAB_DEPLOY_CANON.json`** (линия **v10.8**), эталон ленты **v10.6**. |
+| v2.1 | 2026-05-29: **arm-lab** Run — рабочая папка **`SURST_Yachromskaya v10.6`** (тип **`ButtonMenu_Diag`** без типового градиента); явное: **репо ≠ экран** до **`HMI_ARM_LAB_DEPLOY_OK`**. |
+| v2.0 | 2026-05-29: **arm-lab** Run — канон номера в **`guides/HMI_ARM_LAB_DEPLOY_CANON.json`**; скрипт **`run_deploy_hmi_arm_lab_from_canon.py`** → **`HMI_ARM_LAB_DEPLOY_OK`**; **`run_deploy_hmi_v102…`** — редирект. |
+| v1.9 | 2026-05-29: закреплён каталог офлайн-справки **`D:\…\Alpha\руководства, справочники`** (см. README workspace + **`alpha-scada-platform`**). |
+| v1.8 | 2026-05-29: **arm-lab** Run — **`SURST_Yachromskaya v10.2`** (`run_deploy_hmi_v102_to_arm_lab.py`); **v10.1** заморожена (Diag **`Visible=false`** — брак). |
+| v1.7 | 2026-05-29: **arm-lab** Run — **`SURST_Yachromskaya v10.1`** (`run_deploy_hmi_v101_to_arm_lab.py`); v9.9 — эталон; v10.0 заморожена; ось **v10.x** в **`yakhromskaya-hmi-version-single-digit.mdc`**. |
+| v1.5 | 2026-05-29: **arm-lab** HMI **`SURST_Yachromskaya v9.9`** — мягкий градиент; деплой `run_deploy_gradient_v99.py` + **`TobRibbon_v99_current.omobj`**; запрет подмены из **`v9.8`** без сверки. |
+| v1.4 | 2026-05-29: **TobRibbon:** `RIBBON_TOBRIBBON_PLAYBOOK` (RbnBtn, UUID, do-trace instance, scalar `notifying_uint4_1`). |
+| v1.3 | 2026-05-29: **48h-chronicle**, disk-clone, tunnel-hmi; watchlist v11.8. |
+| v1.2 | 2026-05-27: скилл **`alpha-devstudio-cli-headless`** (CLI build, деплой cfg ARM-A). |
+| v1.1 | 2026-05-27: SurstLDL **v11.6**, DiagSHO (Title=DiagSho, STOP ШРО), скилл `alpha-scada-yakhromskaya-diagsho`, v11.5 брак. |
+| v1.0 | 2026-05-12. Зафиксирована структура многостанционного OMX (Яхромская + Физтех), карта NPort v10.9, грабли с hex-именами, температурные датчики, задачи. |

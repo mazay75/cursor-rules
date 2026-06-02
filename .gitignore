@@ -1,0 +1,72 @@
+# ===============================================================
+# E:\CURSOR — .gitignore
+# В репо храним: правила Cursor, skills-cursor, ключевые md-плейбуки.
+# НЕ храним: рабочие объекты, tmp, бинарники, экспорты данных.
+# ===============================================================
+
+# --- Рабочие каталоги объектов (слишком большие, не для git) ---
+/WORK_CURSOR/
+/ОБЪЕКТЫ*/
+
+# --- Скиллы и плейбуки (большой каталог, справочно) ---
+/SKILLS/
+/IO_ASSISTANT_SKILLS/
+/Клод/
+
+# --- Временные файлы агента ---
+/tmp/
+**/tmp/
+
+# --- Экспорты данных / чат-история ---
+conversations.json
+memories.json
+users.json
+projects.json
+**/RECOVERY_FROM_DATA_BATCH/
+**/.llm-chat-history/
+**/summary-*.json
+
+# --- Бинарники (Excel, PDF, архивы, медиа) ---
+*.xlsx
+*.xls
+*.pdf
+*.docx
+*.doc
+*.zip
+*.tgz
+*.tar.gz
+*.7z
+*.rar
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.omobj
+*.bin
+*.fboot
+
+# --- Python ---
+*.pyc
+*.pyo
+__pycache__/
+*.egg-info/
+.venv/
+venv/
+
+# --- OS и IDE ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+
+# --- Autopilot и прочие мета-файлы агента ---
+.autopilot.json
+**/.autopilot.json
+
+# ---------------------------------------------------------------
+# ЧТО ВОЙДЁТ В РЕПО (всё остальное):
+#   .cursor/rules/*.mdc
+#   .cursor/skills-cursor/**
+#   .gitignore (этот файл)
+#   Опционально: PROJECT ИОШНИК И ЯМЛЫ/ (только .md, без JSON)
+# ---------------------------------------------------------------

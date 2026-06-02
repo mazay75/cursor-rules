@@ -1,0 +1,65 @@
+---
+description: ВВр dual-fan ИОшник — пайплайн, эталон naming v2.10, xStartStop, validate pre-save
+alwaysApply: true
+globs:
+  - "**/тип ВВр/**"
+  - "**/build-ioshnik-from-scheme/**"
+  - "**/finalize_vvr*.py"
+  - "**/patch_vvr*.py"
+  - "**/vvr_etalon*.py"
+---
+
+# ВВр (dual-fan): железный регламент ИОшника
+
+**При любой задаче по типу ВВр, Ленинградский вокзал, dual-fan, 24 шкафа** — читать **`E:\CURSOR\IO_ASSISTANT_SKILLS\build-ioshnik-from-scheme\VVR_REFERENCE.md`** и **`SKILL.md`** (раздел ВВр).
+
+## STOP-лист агента (запрещено)
+
+1. **Выдумывать наименования** — только **`перечень сигналов ШСАУ-В6и_В6ир_v2.10.xlsx`** через `apply_vvr_etalon_naming()`.
+2. **Внешний пуск** — только **`xStartStop`** (`%MW0.8`), как на вытяжках типа В; старое имя в новых артефактах **запрещено** (validate).
+3. **Хардкодить** тексты в Python («Защита автоматического выключателя», «Авария П», «(QF)», «Включён контактор»).
+4. **Пропускать** `repair_workbook_section_headers` — заголовки секций **merge+center** (основной A:H, АСДУ A:F).
+5. **Save при** `validate_vvr_workbook` ≠ [].
+6. **Перезаписывать** замороженные v2.1 / v2.10 — только **новая** версия файла.
+7. **Брать src для batch по mtime** — только **`latest_version_path()`** (max `_vX.Y` в имени).
+8. **Трогать YAML/conf.yml** по ВВр — пересборка **после программы**; до явного согласия — только **ИОшники**. Когда YAML правится: **внешний пуск = `xStartStop`**, не другое имя.
+
+## Единственный пайплайн
+
+`finalize_vvr_ioshnik.finalize_workbook()` — порядок шагов в **`VVR_REFERENCE.md`**.  
+После любой правки MW/АСДУ/dual-fan — **полный** finalize, не «точечный save в Excel».
+
+## Два эталона
+
+| Что | Файл |
+| --- | --- |
+| **Тексты + MW dual-fan** | `…\ШСАУ-В6и_В6ир\ИОшники\перечень сигналов ШСАУ-В6и_В6ир_v2.10.xlsx` |
+| **Стиль АСДУ** | `…\ШСАУ-В0.5_В0.5р\ИОшники\перечень сигналов ШСАУ-В0.5_В0.5р_v2.2.xlsx` |
+
+Тип системы: **`ВВр`** в I2. A1 основной — **2 строки**; A1 АСДУ — **3 строки**.
+
+## Pre-save (обязательно)
+
+```python
+from validate_vvr_ioshnik import validate_vvr_workbook
+from rebuild_asdu_sheet import repair_workbook_section_headers
+
+repair_workbook_section_headers(wb)
+issues = validate_vvr_workbook(wb)
+assert not issues, issues
+```
+
+## Почему ошибки повторялись
+
+- Регламент был **в чате**, не в скилле/правиле.
+- Patch **перезаписывал** тексты хардкодом при «already_ok».
+- Секции **не чинились** после `insert_rows`.
+- Batch брал **не ту** версию-источник.
+
+С 2026-05-20: правило **alwaysApply** + validate gate + **`VVR_REFERENCE.md`**.
+
+## Связь
+
+- `ioshnik-section-headers-center.mdc` — merge+center секций
+- `ioshnik-preflight-and-scada.mdc` — общий ИОшник/SCADA
+- `build-ioshnik-from-scheme/SKILL.md` v3.0+
