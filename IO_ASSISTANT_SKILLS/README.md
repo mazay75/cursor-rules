@@ -12,7 +12,7 @@
 
 | Дерево | Содержание |
 |--------|------------|
-| **`IO_ASSISTANT_SKILLS`** (этот каталог) | MASTER_PLAYBOOK, YAML playbook, 4diac playbook, папка **Стандарты** (в т.ч. bump для **Markdown→PDF**-поставок — отсылка на скилл в `SKILLS\06-docs-pipeline\…`), сценарии под ИОшник/YAML |
+| **`IO_ASSISTANT_SKILLS`** (этот каталог) | MASTER_PLAYBOOK, **`yaml-how-to-build/SKILL.md`** (навигатор «Как собирать ямл-файл»), **`12_YAML_PLAYBOOK.md`**, 4diac playbook, папка **Стандарты** (в т.ч. bump для **Markdown→PDF**-поставок — отсылка на скилл в `SKILLS\06-docs-pipeline\…`), сценарии под ИОшник/YAML |
 | **`E:\CURSOR\SKILLS` → repo `cursor-agent-skills`** | Широкие Cursor Skills: Alpha SCADA, Moxa, инструменты Cursor, см. карту источников в том репозитории |
 
 ## С чего начать чтение
@@ -27,6 +27,7 @@
 
 | Версия | Дата | Что |
 | --- | --- | --- |
+| v1.3 | 2026-06-02 | В таблице каталога: навигатор **`yaml-how-to-build`** к YAML-плейбуку. |
 | v1.2 | 2026-05-17 | В таблице vs `SKILLS`: упоминание **Markdown→PDF** в `Стандартах` и скилле `md-to-pdf-pandoc-edge`. |
 | v1.1 | 2026-05-17 | Ссылка на `WORKFLOW_GIT.md`; зеркало под `SKILLS\IO_ASSISTANT_SKILLS\` снято |
 | v1.0 | 2026-05-17 | Первое описание; связка с GitHub `io-assistant-skills`, таблица vs `SKILLS` |

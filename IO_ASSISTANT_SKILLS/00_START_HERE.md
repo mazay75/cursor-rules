@@ -5,7 +5,7 @@
 Перед началом любой задачи агент ОБЯЗАН прочитать источники в таком порядке:
 
 1. `E:\CURSOR\IO_ASSISTANT_SKILLS\00_MASTER_PLAYBOOK_IO.md` (канон на диске `E:`; дубликат на GitHub: **`mazay75/io-assistant-skills`**; синхронизация с Яндекс.Диском сейчас не ведётся)
-2. `E:\CURSOR\IO_ASSISTANT_SKILLS\12_YAML_PLAYBOOK.md` (в т.ч. раздел **«Горячие метки: ТПУ Лианозово П3-В5»** после правок `lbconf`)
+2. `E:\CURSOR\IO_ASSISTANT_SKILLS\12_YAML_PLAYBOOK.md` (полный YAML-регламент; в т.ч. раздел **«Горячие метки: ТПУ Лианозово П3-В5»** после правок `lbconf`). При узкой задаче **только YAML** (`conf*.yml`, lbconf) сначала: **`E:\CURSOR\IO_ASSISTANT_SKILLS\yaml-how-to-build\SKILL.md`** («Как собирать ямл-файл»), затем этот плейбук.
 3. `E:\CURSOR\IO_ASSISTANT_SKILLS\13_CONTEXT_RECOVERY_LAST_2_MONTHS.md`
 4. `E:\CURSOR\IO_ASSISTANT_SKILLS\Стандарты\*` — **обязательно** в том числе **`00_VERSION_BUMP_MANDATORY.md`** (bump версии при любом изменении: 4diac, ИОшник, YAML, поставочный PDF из Markdown и т.д.).
 5. `E:\CURSOR\IO_ASSISTANT_SKILLS\15_4DIAC_FORTE_PLAYBOOK.md` — при любой задаче по **4diac / FORTE** (до или вместе с п. 6–7). **Новая поставка П3-В5:** сначала в чате алгоритм словами и код, новая папка `P3_V5_v2.x` только после явного «да» — см. раздел **«Согласование перед новой поставкой П3-В5»** в этом файле. **ШСАУ-В1и / `lbV_Lv`:** актуальная линия **`V1i_v*`**, путь к проекту и zip — **§10**; **вытяжки ЛенВокзала (тройка перечень + YAML + 4diac, проход программ после массовых правок)** — **§10.1**; путаница имён **`Sub_Alarm_Exh`** / **`_Exh`** — **§11** того же плейбука.

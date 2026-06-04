@@ -93,25 +93,24 @@
 
 ## 10) Где лежит рабочая копия
 
-- `E:\YandexDisk\ОТДЕЛ ИТ\PROJECT ИОШНИК И ЯМЛЫ\00_MASTER_PLAYBOOK_IO.md`
+- Канон для агента (читать/править): **`E:\CURSOR\IO_ASSISTANT_SKILLS\00_MASTER_PLAYBOOK_IO.md`**
+- Копия для отдела (если ведётся): `E:\YandexDisk\ОТДЕЛ ИТ\PROJECT ИОШНИК И ЯМЛЫ\00_MASTER_PLAYBOOK_IO.md` — при расхождении приоритет у версии на **`E:\CURSOR`**.
 
-## 11) YAML-направление (добавлено)
+## 11) YAML-направление
 
-- После согласования ИОШНИКА следующий этап: подготовка/актуализация `conf.yml`.
-- Основной YAML-стандарт:
-  - `E:\YandexDisk\Cursor\IO_ASSISTANT_SKILLS\12_YAML_PLAYBOOK.md`
+- После согласования ИОШНИКА следующий этап: подготовка/актуализация `conf.yml` / `conf_*_vX.Y.yml` (см. **`12_YAML_PLAYBOOK.md`** про имя на диске vs `conf.yml` на ноуте для `lbconf`).
+- **Точка входа для агента (навигатор):** `E:\CURSOR\IO_ASSISTANT_SKILLS\yaml-how-to-build\SKILL.md` — «Как собирать ямл-файл» (порядок чтения, Ленинградский маршрут, исключение ВВр).
+- **Полный YAML-регламент:** `E:\CURSOR\IO_ASSISTANT_SKILLS\12_YAML_PLAYBOOK.md` (обязательно после навигатора или сразу, если навигатор уже читали в этой задаче).
 - Рабочее правило:
   - сначала сверка ИОШНИКА (структура, имена, адреса),
-  - затем генерация YAML,
+  - затем генерация/правка YAML по плейбуку и **`E:\CURSOR\Клод\01_CORE\skill_yaml_gen\yaml-config-generator\SKILL.md`**,
   - затем обязательная проверка направлений `var/var_out`, `holding`, `slot`.
 
 ## 12) Папка "Клод" как источник опыта
 
-- Папка `E:\YandexDisk\Cursor\Клод` признана архивом знаний.
+- **Для агента в Cursor канон путей — `E:\CURSOR\Клод`** (не Яндекс.Диск как источник истины; см. `00_START_HERE.md` и правило `yaml-canon-vs-cursor-reference.mdc`).
 - Для ежедневной работы использовать в первую очередь:
-  - `E:\YandexDisk\Cursor\Клод\01_CORE`
-  - `E:\YandexDisk\Cursor\Клод\02_ARCHIVE\00_КАРТА_КЛОД_ВАЖНОЕ.md`
-- Дубли и архивные версии не считать источником истины без сверки:
-  - `E:\YandexDisk\Cursor\Клод\03_DUPLICATES`
-  - `E:\YandexDisk\Cursor\Клод\02_ARCHIVE`
+  - `E:\CURSOR\Клод\01_CORE` (в т.ч. `yaml-config-generator`, примеры `.yml`)
+  - `E:\CURSOR\Клод\02_ARCHIVE\00_КАРТА_КЛОД_ВАЖНОЕ.md`
+- Зеркала на `E:\YandexDisk\Cursor\Клод\…` — справочно; дубли и архивные версии не считать источником истины без сверки с **`E:\CURSOR`**.
 
