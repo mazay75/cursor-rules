@@ -1,0 +1,172 @@
+================================================================================
+ЧАТ: Ошибка Flatpak update — codecs-extra/25.08-extra
+Дата: 18 августа 2026
+Цель переноса: продолжить на ноутбуке пользователя в IDE/Workspace (там есть доступ к локальной машине)
+================================================================================
+
+--------------------------------------------------------------------------------
+СООБЩЕНИЕ 1 — ПОЛЬЗОВАТЕЛЬ
+--------------------------------------------------------------------------------
+
+Прервано из-за ошибки (Во время получения runtime/org.freedesktop.Platform.codecs-extra/x86_64/25.08-extra из удалённого репозитория flathub: Нет такого файла или каталога)
+
+--------------------------------------------------------------------------------
+ОТВЕТ 1 — АГЕНТ (краткое содержание)
+--------------------------------------------------------------------------------
+
+Ошибка Flatpak: локальный кэш Flathub не синхронизирован с новым runtime codecs-extra (SDK 25.08).
+
+Что произошло:
+- С Freedesktop SDK 25.08 старые расширения ffmpeg-full и openh264 заменили на codecs-extra.
+- При flatpak update система автоматически тянет org.freedesktop.Platform.codecs-extra//25.08-extra.
+- «Нет такого файла или каталога» = битый/устаревший кэш metadata или прерванное обновление.
+
+Шаг 0 — диагностика:
+  flatpak --version
+  flatpak remotes --show-details
+  flatpak remote-info flathub org.freedesktop.Platform.codecs-extra//25.08-extra
+
+Шаг 1 — мягкий вариант:
+  sudo flatpak remote-modify flathub --url=https://flathub.org/repo/flathub.flatpakrepo
+  flatpak update --appstream
+  sudo flatpak update -y
+
+Шаг 2 — починить кэш (основное решение):
+  sudo rm -rf /var/lib/flatpak/repo/tmp/*
+  sudo rm -rf /var/lib/flatpak/repo/refs/remotes/flathub
+  sudo flatpak repair --system
+  sudo flatpak update -y
+  flatpak uninstall --unused
+
+  ВАЖНО: не удалять целиком /var/lib/flatpak — снесёт все приложения.
+
+Шаг 3 — если Flatpak «для пользователя» (--user):
+  rm -rf ~/.local/share/flatpak/repo/tmp/*
+  rm -rf ~/.local/share/flatpak/repo/refs/remotes/flathub
+  flatpak repair --user
+  flatpak update -y
+  flatpak uninstall --unused
+
+Шаг 4 — крайний случай, переустановить remote:
+  sudo flatpak remote-delete flathub
+  sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+  sudo flatpak repair --system
+  sudo flatpak update -y
+
+Проверка:
+  flatpak list --runtime | grep codecs-extra
+  flatpak update
+
+--------------------------------------------------------------------------------
+СООБЩЕНИЕ 2 — ПОЛЬЗОВАТЕЛЬ
+--------------------------------------------------------------------------------
+
+Я обновление ставлю.
+
+--------------------------------------------------------------------------------
+ОТВЕТ 2 — АГЕНТ (краткое содержание)
+--------------------------------------------------------------------------------
+
+Уточнение: ошибка при flatpak update, не при первой установке.
+
+Порядок для update:
+  1) Сначала runtime вручную, потом update:
+     sudo flatpak install flathub org.freedesktop.Platform//25.08 -y
+     sudo flatpak install flathub org.freedesktop.Platform.codecs-extra//25.08-extra -y
+     sudo flatpak update -y
+
+  2) Если не помогло — repair кэша (те же команды rm tmp, rm refs/remotes/flathub, repair, update, uninstall --unused).
+
+  3) Для --user: те же шаги с --user и путями в ~/.local/share/flatpak.
+
+При update в списке много строк (codecs-extra, GL.default, Platform 25.08) — это нормально для перехода на новую платформу.
+
+--------------------------------------------------------------------------------
+СООБЩЕНИЕ 3 — ПОЛЬЗОВАТЕЛЬ
+--------------------------------------------------------------------------------
+
+давай ты сам поставишь все обновления и вот эти вот ошибки по устраняешь
+
+--------------------------------------------------------------------------------
+ОТВЕТ 3 — АГЕНТ (краткое содержание)
+--------------------------------------------------------------------------------
+
+Ограничение cloud-агента: работа идёт в облачной VM (Ubuntu 24.04), НЕ на ноутбуке пользователя.
+Прямого доступа к локальному ПК из cloud-среды нет.
+
+Что сделано в cloud-VM для проверки:
+  - Установлен flatpak 1.14.6
+  - Подключён flathub
+  - Успешно установлены: Platform 25.08, codecs-extra 25.08-extra, GL.default
+  - flatpak update — «Nothing to do», без ошибок
+
+Создан скрипт в репозитории:
+  SKILLS/04-system-admin/linux-redos-debian/scripts/fix-flatpak-flathub-update.sh
+
+Ветка: cursor/fix-flatpak-flathub-update-06c0
+PR: https://github.com/mazay75/cursor-rules/pull/1
+
+Команда для запуска на ПК пользователя:
+  curl -fsSL https://raw.githubusercontent.com/mazay75/cursor-rules/cursor/fix-flatpak-flathub-update-06c0/SKILLS/04-system-admin/linux-redos-debian/scripts/fix-flatpak-flathub-update.sh | sudo bash
+
+Или:
+  sudo bash fix-flatpak-flathub-update.sh
+
+Для user-режима:
+  bash fix-flatpak-flathub-update.sh --user
+
+Скрипт делает:
+  1. Проверяет/добавляет remote flathub
+  2. flatpak update --appstream
+  3. Чистит tmp/* и refs/remotes/flathub (приложения НЕ удаляются)
+  4. flatpak repair
+  5. Устанавливает Platform 25.08 + codecs-extra
+  6. flatpak update + uninstall --unused
+
+--------------------------------------------------------------------------------
+СООБЩЕНИЕ 4 — ПОЛЬЗОВАТЕЛЬ
+--------------------------------------------------------------------------------
+
+А скопируй мне весь этот чат в текстовый файлик, я сейчас перейду в IDE и в Workspace,
+там тебе же почитать и мы на моём ноуте начнём это всё устанавливать и править,
+там ты имеешь доступ к моему ноуту.
+
+================================================================================
+ЗАДАЧА ДЛЯ ПРОДОЛЖЕНИЯ НА НОУТБУКЕ (для агента в IDE)
+================================================================================
+
+1. Прочитать этот файл целиком.
+2. На локальной машине пользователя выполнить диагностику:
+     flatpak --version
+     flatpak remotes --show-details
+     flatpak remote-info flathub org.freedesktop.Platform.codecs-extra//25.08-extra
+     flatpak update 2>&1 | tee /tmp/flatpak-update.log
+
+3. Запустить скрипт починки (system по умолчанию):
+     sudo bash SKILLS/04-system-admin/linux-redos-debian/scripts/fix-flatpak-flathub-update.sh
+
+   Если Flatpak только в ~/.local — с флагом --user.
+
+4. Убедиться что:
+   - flatpak list --runtime | grep codecs-extra показывает 25.08-extra
+   - flatpak update завершается без ошибки «Нет такого файла или каталога»
+
+5. При неудаче — собрать лог и проверить:
+   - сеть / прокси
+   - cat /etc/os-release (РЕД ОС / Debian / Ubuntu)
+   - есть ли fuse3, xdg-desktop-portal
+   - system vs user installation
+
+================================================================================
+ПОЛЕЗНЫЕ ССЫЛКИ И КОНТЕКСТ
+================================================================================
+
+- Freedesktop SDK 25.08: ffmpeg-full заменён на codecs-extra
+- Flathub discourse: flatpak update tries to install old runtime extensions
+- Скилл по Linux: SKILLS/04-system-admin/linux-redos-debian/SKILL.md
+
+Пользователь — инженер АСУ ТП, новичок в Linux: объяснять команды с теорией и аналогиями.
+
+================================================================================
+КОНЕЦ ФАЙЛА
+================================================================================
